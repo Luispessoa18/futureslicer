@@ -1,0 +1,19 @@
+{
+  "name": "0903c9f5f327",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "node tests.mjs",
+    "build": "node build.cjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "dependencies": {
+    "clipper-lib": "6.4.2",
+    "esbuild": "0.25.5",
+    "three": "0.170.0"
+  }
+}

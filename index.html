@@ -1,0 +1,63 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Adaptive Slicer Studio</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#11151c;color:#eff4fc;font:14px Arial,sans-serif}header,footer,section,label,nav{display:flex;align-items:center;gap:12px}header,footer{padding:0 22px;background:#191e28;height:64px}header b{font-size:18px;letter-spacing:-.6px}svg,em{color:#5ce2c0}em{font-style:normal}small,footer,p{color:#a3afc3;font-size:12px;line-height:1.55}button,input,select{background:#252e3d;color:inherit;border:1px solid #374154;border-radius:7px;padding:10px;font:inherit}button,select{cursor:pointer}button:hover{border-color:#5ce2c0}button:disabled{opacity:.45;cursor:default}.push{margin-left:auto}main{display:grid;grid-template-columns:1fr 310px;height:calc(100dvh - 108px)}aside{padding:22px;overflow:auto;background:#191e28;border-left:1px solid #303847}label{justify-content:space-between;color:#c2cddd;margin:10px 0}input,select{width:92px}h3{font-size:11px;letter-spacing:1.6px;color:#90a1bb;margin:22px 0 12px}hr{border:0;border-top:1px solid #303947;margin:20px 0}article{position:relative;min-width:0;background:radial-gradient(#283444,#10151e);overflow:hidden}canvas{display:block}nav,section{position:absolute;left:18px;right:18px;top:18px;flex-wrap:wrap}section{top:auto;bottom:18px;background:#131924eb;padding:14px;border-radius:10px;font-size:12px}input[type=range]{flex:1;accent-color:#55dcbe;padding:0}.primary,.active{background:#59dfbd;color:#102a26;font-weight:bold}.wide{width:100%;margin-top:10px;padding:13px}footer{height:44px}#name{overflow-wrap:anywhere}#legend{width:100%;display:flex;gap:14px;flex-wrap:wrap}#stats{line-height:1.8}#examples{width:154px}#status{color:#ffcb89} @media(max-width:760px){main{display:block;height:auto}article{height:65vh}header{padding:10px}header small{display:none}header b{font-size:15px}footer{height:auto;padding:12px}nav{gap:5px}button,select{font-size:12px}}
+#playback:not([hidden]){display:flex;width:100%;gap:9px;align-items:center;flex-wrap:wrap}#playback label{margin:0}#playback output{width:100%;font-variant-numeric:tabular-nums}#tools{width:100%}#tools button{font-size:12px;padding:6px}#legend{gap:9px}#tools button:disabled{display:none}summary{color:#59dfbd}#run{position:sticky;bottom:0}#layer{white-space:nowrap}section{gap:9px}#settings label{margin:6px 0}input,select{padding:7px}h3{margin:15px 0 8px} @media(max-width:760px){article{height:78vh}section{bottom:5px;left:5px;right:5px}#range{min-width:90px}}
+</style>
+<header><svg width="32" height="34" viewBox="0 0 32 34" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M2 10L16 3L30 10L16 17Z M2 17L16 24L30 17 M2 24L16 31L30 24"/></svg><b>Adaptive <em>Slicer</em> Studio</b><small>ALFA 0.3</small><button class="push" id="openfile">＋ Importar STL</button><input type=file hidden id="file" accept=".stl"></header>
+<main><article id="view"><nav><button id="model" class="active">Modelo</button><button id="paths" disabled>Camadas</button><button id="download" disabled>Exportar G-code</button><button class="push" id="fit">Enquadrar</button><button id="up">Topo</button></nav>
+<section><div id="legend"></div><div id="tools" hidden><button id="jump">Ir para ponte</button> <button id="need">Ir para área sem apoio</button> <button id="only">Só suporte</button> <button id="travel">Viagens</button></div><span id="layer">Arraste para girar • Scroll para ampliar</span><input type="range" hidden id="range" min="1"><button hidden id="solo">Isolar camada</button><div id="playback" hidden><button id="play">Reproduzir</button>
+<label>Velocidade <select id="playSpeed"><option value=1>1×</option><option value=5>5×</option><option value=20 selected>20×</option><option value=100>100×</option></select></label>
+<input id="playPosition" type=range min=0 max=1000 value=0 aria-label="Posição na simulação">
+<output id="playTime"></output><output id="moveInfo"></output></div>
+</section></article>
+<aside><small>ANYCUBIC VYPER　 /　 KLIPPER</small><h2 style="margin:8px 0">V6 · Bowden</h2><small>245 × 245 × 260 mm　 •　 Filamento 1,75 mm</small><hr>
+<select id="examples"><option value="">Exemplos…</option><option>Ponte e aba</option><option>Flange</option><option>Cubo 20 mm</option><option>Cone invertido</option></select> <button id="rotate">Girar X 90°</button>
+<p><b id="name"></b><br><span id="size"></span></p>
+<form id="settings"><h3>GEOMETRIA</h3>
+<label>Bico (mm)<select name=w><option value="0.6" selected>0,6</option><option value="0.4">0,4</option></select></label>
+<label>Camada (mm)<input required name=h type=number value="0.2" min=".1" max=".4" step=".01"></label>
+<label>Paredes<input required name=walls type=number value="2" min="1" max="6"></label>
+<label>Largura da parede (mm)<input required name=wallWidth type=number min=.3 max=.9 step=.01 value=.6></label>
+<label>Camadas de topo<input required name=topLayers type=number min=0 max=20 value=3></label>
+<label>Camadas de base<input required name=bottomLayers type=number min=0 max=20 value=3></label>
+<label>Padrão do topo<select name=topPattern><option value=0>Zigue-zague diagonal</option><option value=1>Reto</option><option value=2>Concêntrico</option></select></label>
+<label>Padrão interno<select name=infillPattern><option value=0>Linhas alternadas</option><option value=3>Zigue-zague diagonal</option><option value=1>Giroide</option><option value=2>Lightning (experimental)</option></select></label>
+<label>Preenchimento (%)<input required name=density type=number value="20" min="0" max="100"></label>
+<h3>PONTES E SUPORTES</h3>
+<label>Tipo<select name=style style="width:145px"><option value="1">Palitos finos</option><option value="2">Árvore</option><option value="3">Plano</option><option value="4">Troncos ramificados</option><option value="0">Sem suporte</option></select></label>
+<label>Vão máximo (mm)<input name=limit required type=number min=0 max=40 value=20></label>
+<label>Espaçamento dos suportes (mm)<input name=pitch required type=number min=3 max=16 value=4 step=.5></label>
+<label>Desvio máx. da vertical (°)<input name=angle required type=number min=0 max=30 value=30></label>
+<label>Abertura dos ramos (°)<input required name=branchAngle type=number min=20 max=60 value=60></label>
+<label>Espessura dos troncos (%)<input required name=trunkScale type=number min=45 max=125 step=5 value=75></label>
+<label>Camadas de interface<input required name=interfaceLayers type=number min=0 max=4 value=2></label>
+<label>Mais suporte em curvas<input type=checkbox name=curvedDensity value=1 checked></label>
+<label>Ancorar primeira camada sobre suportes<select name=anchorSolid><option value=1>Sim</option><option value=0>Não</option></select></label>
+<label>Reavaliar pontes em curvas<input type=checkbox name=curvedBridgeSupport value=1></label>
+<label>Apoiar no modelo em curvas<input type=checkbox name=modelSupport value=1 checked></label>
+<label>Folga Z (camadas)<input name=gap required type=number min=1 max=3 value=1></label>
+<small id="tip"></small>
+<h3>MOVIMENTO</h3>
+<label>Velocidade (mm/s)<input required name=speed type=number value="65" min="5" max="150"></label>
+<label>Vazão máx. (mm³/s)<input required name=flow type=number value="10" min="1" max="30" step=".1"></label>
+<label>Aceleração média (mm/s²)<input required name=accel type=number min=100 max=20000 step=50 value=1500></label>
+<label>Aceleração máxima (mm/s²)<input required name=infillAccel type=number min=100 max=20000 step=50 value=2500></label>
+<label>Aceleração de detalhes (mm/s²)<input required name=detailAccel type=number min=100 max=20000 step=50 value=800></label>
+<label>Evitar cruzar perímetros<input type=checkbox name=avoidPerimeters value=1 checked></label>
+<label>Fluxo normal (%)<input required name=flowPercent type=number min=80 max=120 value=100></label>
+<label>Fluxo em pontes e balanços (%)<input required name=detailFlow type=number min=80 max=120 value=100></label>
+<button class="wide primary" id="run">Fatiar modelo</button></form>
+<p id="status" role=status></p><div id="stats"></div><button class=wide disabled id="save">Baixar estudo comentado</button>
+<details open id="panel"><summary style="cursor:pointer;margin-top:18px">Exportar .gcode · Klipper PLA</summary>
+<form id="machine">
+<label>Bico (°C)<input required type=number name=hot min=185 max=225 value=200></label>
+<label>Mesa (°C)<input required type=number name=bed min=40 max=70 value=55></label>
+<label>Retração (mm)<input required type=number name=retract min=0 max=4 step=.1 value=1></label>
+<label>Ventoinha (%)<input required type=number name=fan min=0 max=100 value=100></label>
+<p>Ensaio com PLA e filamento 1,75 mm. Usa G28, sem carregar malha, purgar ou estacionar. Viagens 80 mm/s, Z 4 mm/s. Restaura fatores de velocidade e fluxo para 100%. Sem detecção de colisões do cabeçote. Confira pontes, folga e estabilidade dos suportes.</p>
+<label>Ventoinha extra no balanço (p.p.)<input required type=number name=overhangFan min=0 max=100 value=15></label>
+<label>Contagem no visor Klipper<input type=checkbox name=countdown value=1 checked></label>
+<label style="font-size:12px"><input style="width:auto" type=checkbox required id="confirm">Conferi o perfil, limites, homing, malha ativa ou dispensável, Z-offset, PID e fixação do V6. Vou revisar o arquivo antes de imprimir.</label>
+<button class="wide primary" id="export" disabled>Gerar .gcode experimental</button></form></details><p id="report" role=status style="color:#ffcb89"></p></aside></main>
+<footer>●　Processamento local <span class=push>STL em mm　 /　 Motor planar próprio</span></footer>
+<script>/*APP*/</script></html>
