@@ -70,7 +70,7 @@ export function gyroid(paths,width,density,z,emit){
  }
  for(const segment of segments)if(!segment.used)trace(segment.a,segment)
 }
-export function lightning(shapes,regions,hatch,{h,w,density}){
+export function lightning(shapes,regions,hatch,{h,w,density},heights){
  const period=w*1000*Math.max(6,250/density)
  const reach=period*1.5,active=[],branches=shapes.map(()=>[])
  for(let i=shapes.length-1;i>=0;i--){
@@ -86,7 +86,7 @@ export function lightning(shapes,regions,hatch,{h,w,density}){
    })
    if(supported){
     const dx=tip.tx-tip.x,dy=tip.ty-tip.y,distance=Math.hypot(dx,dy)
-    const step=distance?Math.min(1,h*750/distance):0
+    const step=distance?Math.min(1,(heights?.[i]??h)*750/distance):0
     unique.set(key,{...tip,x:tip.x+dx*step,y:tip.y+dy*step})
    }
   }
